@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天信息整合工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#e0e7ff',
+                        success: '#10b981',
+                        neutral: '#f3f4f6',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow-sm {
+                text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen pb-20">
+    <!-- 最后编号展示面板 -->
+    <div id="lastCodePanel" class="fixed bottom-0 left-0 right-0 bg-white shadow-lg border-t-2 border-primary p-4 z-40">
+        <h3 class="text-md font-semibold text-gray-800 mb-2 flex items-center">
+            <i class="fa fa-tag mr-2 text-primary"></i>各类型最后编号
+        </h3>
+        <div id="lastCodeContent" class="flex flex-wrap gap-3">
+            <div class="text-gray-500 italic">暂无解析数据</div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8 max-w-[95rem]">
+        <header class="mb-8 text-center">
+            <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-primary text-shadow-sm mb-2">聊天信息整合工具</h1>
+            <p class="text-gray-600">兼容中英文符号+有无冒号，精准解析所有格式聊天数据</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+            <!-- 左侧输入区 -->
+            <section class="lg:col-span-5 bg-white rounded-lg shadow-md p-4 md:p-6 h-fit">
+                <h2 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                    <i class="fa fa-pencil-square-o mr-2 text-primary"></i>输入需要整合的聊天内容
+                </h2>
+                <textarea id="inputContent"
+                    class="w-full h-96 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all-300"
+                    placeholder="请粘贴需要整合的聊天信息，支持所有格式："></textarea>
+                <button id="parseBtn"
+                    class="mt-4 bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary/90 transition-all-300 flex items-center justify-center w-full">
+                    <i class="fa fa-refresh mr-2"></i>解析并生成内容
+                </button>
+            </section>
+
+            <!-- 右侧模块区 -->
+            <section class="lg:col-span-7">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- 模块1 -->
+                    <div class="bg-white rounded-lg shadow-md p-4 h-fit">
+                        <h3 class="text-md font-semibold text-gray-800 mb-3 flex items-center">
+                            <i class="fa fa-list-ol mr-2 text-primary"></i>模块1（代理商+运营+商品）
+                        </h3>
+                        <div id="module1"
+                            class="w-full h-40 p-3 border border-gray-300 rounded-lg bg-neutral overflow-auto whitespace-pre-wrap">
+                        </div>
+                        <button
+                            class="copyBtn mt-3 w-full bg-secondary text-primary px-4 py-2 rounded-lg hover:bg-primary hover:text-white transition-all-300 flex items-center justify-center"
+                            data-target="module1">
+                            <i class="fa fa-copy mr-2"></i>复制模块1内容
+                        </button>
+                    </div>
+
+                    <!-- 模块2 -->
+                    <div class="bg-white rounded-lg shadow-md p-4 h-fit">
+                        <h3 class="text-md font-semibold text-gray-800 mb-3 flex items-center">
+                            <i class="fa fa-list-ol mr-2 text-primary"></i>模块2（店铺+售价+成本）
+                        </h3>
+                        <div id="module2"
+                            class="w-full h-40 p-3 border border-gray-300 rounded-lg bg-neutral overflow-auto whitespace-pre-wrap">
+                        </div>
+                        <button
+                            class="copyBtn mt-3 w-full bg-secondary text-primary px-4 py-2 rounded-lg hover:bg-primary hover:text-white transition-all-300 flex items-center justify-center"
+                            data-target="module2">
+                            <i class="fa fa-copy mr-2"></i>复制模块2内容
+                        </button>
+                    </div>
+
+                    <!-- 模块3 -->
+                    <div class="bg-white rounded-lg shadow-md p-4 h-fit">
+                        <h3 class="text-md font-semibold text-gray-800 mb-3 flex items-center">
+                            <i class="fa fa-list-ol mr-2 text-primary"></i>模块3（退货率）
+                        </h3>
+                        <div id="module3"
+                            class="w-full h-40 p-3 border border-gray-300 rounded-lg bg-neutral overflow-auto whitespace-pre-wrap">
+                        </div>
+                        <button
+                            class="copyBtn mt-3 w-full bg-secondary text-primary px-4 py-2 rounded-lg hover:bg-primary hover:text-white transition-all-300 flex items-center justify-center"
+                            data-target="module3">
+                            <i class="fa fa-copy mr-2"></i>复制模块3内容
+                        </button>
+                    </div>
+
+                    <!-- 模块4 -->
+                    <div class="bg-white rounded-lg shadow-md p-4 h-fit">
+                        <h3 class="text-md font-semibold text-gray-800 mb-3 flex items-center">
+                            <i class="fa fa-list-ol mr-2 text-primary"></i>模块4（供应商）
+                        </h3>
+                        <div id="module4"
+                            class="w-full h-40 p-3 border border-gray-300 rounded-lg bg-neutral overflow-auto whitespace-pre-wrap">
+                        </div>
+                        <button
+                            class="copyBtn mt-3 w-full bg-secondary text-primary px-4 py-2 rounded-lg hover:bg-primary hover:text-white transition-all-300 flex items-center justify-center"
+                            data-target="module4">
+                            <i class="fa fa-copy mr-2"></i>复制模块4内容
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 提示框 -->
+        <div id="toast"
+            class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-success text-white px-6 py-3 rounded-lg shadow-lg opacity-0 transition-all-300 flex items-center z-50">
+            <i class="fa fa-check-circle mr-2"></i>
+            <span id="toastText">操作成功！</span>
+        </div>
+    </div>
+
+    <script>
+        // 提示框函数
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            toastText.textContent = message;
+            toast.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 bg-success text-white px-6 py-3 rounded-lg shadow-lg opacity-0 transition-all-300 flex items-center z-50';
+            if (type !== 'success') {
+                toast.classList.remove('bg-success');
+                toast.classList.add('bg-red-500');
+            }
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+        }
+
+        // 复制功能
+        document.querySelectorAll('.copyBtn').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                const targetId = this.getAttribute('data-target');
+                const targetEl = document.getElementById(targetId);
+                const content = targetEl.textContent || '';
+
+                try {
+                    await navigator.clipboard.writeText(content);
+                    showToast(`已成功复制${targetId.replace('module', '模块')}内容！`);
+                } catch (err) {
+                    const tempTextarea = document.createElement('textarea');
+                    tempTextarea.style.position = 'fixed';
+                    tempTextarea.style.top = '-9999px';
+                    tempTextarea.value = content;
+                    document.body.appendChild(tempTextarea);
+                    tempTextarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempTextarea);
+                    showToast(`已成功复制${targetId.replace('module', '模块')}内容！`);
+                }
+            });
+        });
+
+        // 工具函数：替换斜杠
+        function replaceSlashToBackslash(str) {
+            if (!str) return '';
+            return str.replace(/\//g, '\\');
+        }
+
+        // 工具函数：统一符号（排除中文加号➕，保留原样）
+        function unifySymbols(str) {
+            if (!str) return '';
+            const cnNumMap = {
+                '０': '0', '１': '1', '２': '2', '３': '3', '４': '4',
+                '５': '5', '６': '6', '７': '7', '８': '8', '９': '9',
+                '．': '.', '＋': '+', '＊': '*', '／': '/', '（': '(', '）': ')',
+                '：': ':', '　': ' '
+            };
+            let unifiedStr = str;
+            // 替换除了➕之外的中文符号
+            for (const [cn, en] of Object.entries(cnNumMap)) {
+                unifiedStr = unifiedStr.replace(new RegExp(cn, 'g'), en);
+            }
+            return unifiedStr;
+        }
+
+        // 店铺编号格式化（仅纯数字补百货前缀）
+        function formatShopNumber(shop) {
+            if (!shop || shop.trim() === '') return '';
+            const trimmedShop = shop.trim();
+            if (/^[0-9]+$/.test(trimmedShop)) {
+                return `百货${trimmedShop}`;
+            }
+            return trimmedShop;
+        }
+
+        // ========== 核心优化：成本解析（最后一个+后为运费，制表符分隔） ==========
+        function splitCostByLastPlus(str) {
+            if (!str || str.trim() === '') return str;
+            const trimmedStr = str.trim();
+            // 匹配最后一个+的位置
+            const lastPlusIndex = trimmedStr.lastIndexOf('+');
+            if (lastPlusIndex > -1) {
+                // 拆分主成本和运费
+                const mainCost = trimmedStr.substring(0, lastPlusIndex).trim();
+                const freight = trimmedStr.substring(lastPlusIndex + 1).trim();
+                // 返回 主成本\t运费 格式
+                return `${mainCost}\t${freight}`;
+            }
+            // 无+号时保持原样（兼容原有➕拆分逻辑）
+            return splitChinesePlus(trimmedStr);
+        }
+
+        // 兼容原有中文加号➕拆分逻辑
+        function splitChinesePlus(str) {
+            if (!str || str.trim() === '') return str;
+            const trimmedStr = str.trim();
+            // 仅匹配中文加号“➕”，拆分为制表符分隔
+            if (trimmedStr.includes('➕')) {
+                const parts = trimmedStr.split('➕').map(p => p.trim());
+                return parts.length >= 2 ? `${parts[0]}\t${parts[1]}` : parts[0];
+            }
+            // 英文+保持原样（交给splitCostByLastPlus处理）
+            return trimmedStr;
+        }
+
+        // 字段提取函数
+        function extractField(content, fieldKey, nextKeys = []) {
+            if (!content || !fieldKey) return '';
+            const unifiedContent = unifySymbols(content);
+            const keyPattern = new RegExp(
+                `${fieldKey}\\s*[:]?\\s*([^\\s${nextKeys.join('')}]+)`,
+                'i'
+            );
+            const match = unifiedContent.match(keyPattern);
+            let result = match ? match[1].trim() : '';
+            result = result.replace(new RegExp(`^${fieldKey}[:]?\\s*`, 'i'), '');
+            return result;
+        }
+
+        // 退货率处理
+        function backupRuleRefundRate(rate) {
+            if (!rate) return '';
+            const num = parseFloat(rate.replace(/[^\d.]/g, ''));
+            return isNaN(num) ? '' : (num / 100).toFixed(2);
+        }
+
+        // 编号提取
+        function extractCode(line) {
+            const codeMatch = line.match(/([A-Za-z]+)(\d+)/);
+            if (codeMatch) {
+                return {
+                    prefix: codeMatch[1].toUpperCase(),
+                    number: parseInt(codeMatch[2]),
+                    fullCode: codeMatch[1].toUpperCase() + codeMatch[2]
+                };
+            }
+            return null;
+        }
+
+        // 更新最后编号
+        function updateLastCodes(codeMap) {
+            let storedCodes = JSON.parse(localStorage.getItem('lastCodes') || '{}');
+            Object.keys(codeMap).forEach(prefix => {
+                const newNumber = codeMap[prefix].number;
+                const oldCode = storedCodes[prefix];
+                if (!oldCode || newNumber > (oldCode ? parseInt(oldCode.replace(prefix, '')) : 0)) {
+                    storedCodes[prefix] = codeMap[prefix].fullCode;
+                }
+            });
+            localStorage.setItem('lastCodes', JSON.stringify(storedCodes));
+            renderLastCodes(storedCodes);
+        }
+
+        // 渲染最后编号
+        function renderLastCodes(codeData) {
+            const contentEl = document.getElementById('lastCodeContent');
+            contentEl.innerHTML = '';
+            if (Object.keys(codeData).length === 0) {
+                contentEl.innerHTML = '<div class="text-gray-500 italic">暂无解析数据</div>';
+                return;
+            }
+            Object.keys(codeData).forEach(prefix => {
+                const code = codeData[prefix];
+                const codeItem = document.createElement('div');
+                codeItem.className = 'bg-primary/10 text-primary px-3 py-1 rounded-full font-medium';
+                codeItem.textContent = code;
+                contentEl.appendChild(codeItem);
+            });
+        }
+
+        // 初始化最后编号
+        function initLastCodes() {
+            const storedCodes = JSON.parse(localStorage.getItem('lastCodes') || '{}');
+            renderLastCodes(storedCodes);
+        }
+
+        // 备用解析规则
+        function parseWithBackupRule(line) {
+            const result = {
+                agent: '', oper: '', product: '', shop: '', price: '', cost: '', refundRate: '', supplier: ''
+            };
+
+            // 提取商品
+            const productMatch = line.match(/([A-Za-z]\d+\s+[^售价]+)/i);
+            if (productMatch) {
+                result.product = replaceSlashToBackslash(productMatch[1].trim().replace(/\s+/g, ' '));
+            }
+
+            // 提取售价
+            const priceMatch = line.match(/售价\s*[:]?\s*([^成本]+)/i);
+            if (priceMatch) {
+                let price = replaceSlashToBackslash(priceMatch[1].trim().replace(/\s+/g, ''));
+                result.price = splitChinesePlus(price); // 应用➕拆分
+            }
+
+            // 提取成本（应用新的最后一个+拆分逻辑）
+            const costMatch = line.match(/成本\s*[:]?\s*([^考核|^盈亏|^有效]+)/i);
+            if (costMatch) {
+                let cost = replaceSlashToBackslash(costMatch[1].trim().replace(/\s+/g, ''));
+                cost = splitCostByLastPlus(cost); // 核心优化：最后一个+拆分
+                // 补充+2逻辑（仅当成本无+且无制表符时）
+                if (cost && !cost.includes('+') && !cost.includes('\t')) cost = splitCostByLastPlus(cost + '+2');
+                result.cost = cost;
+            }
+
+            // 提取运营相关
+            const agentOperMatch = line.match(/自运营\s+([^（|\s]+)/i);
+            if (agentOperMatch) {
+                result.agent = '自运营';
+                const parts = agentOperMatch[1].split(/[\s\t]+/).filter(p => p);
+                if (parts.length >= 1) result.oper = parts[0];
+                if (parts.length >= 2) result.shop = formatShopNumber(parts[1]);
+                if (parts.length >= 3) result.supplier = parts[2];
+            }
+
+            // 提取退货率
+            const refundMatch = line.match(/退货率\s*[:]?\s*([\d.]+)/i) || line.match(/\(退货率\s*[:]?\s*([\d.]+)\)/i);
+            if (refundMatch) result.refundRate = backupRuleRefundRate(refundMatch[1]);
+
+            // 默认值
+            if (!result.shop) result.shop = '百货003';
+            if (!result.supplier) result.supplier = '马超';
+
+            return result;
+        }
+
+        // 核心解析逻辑（适配成本最后一个+拆分）
+        document.getElementById('parseBtn').addEventListener('click', function () {
+            const input = document.getElementById('inputContent').value.trim();
+            if (!input) {
+                showToast('请输入需要解析的内容！', 'error');
+                return;
+            }
+
+            const module1 = [], module2 = [], module3 = [], module4 = [];
+            const currentCodeMap = {};
+            const lines = input.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.includes('[图片]'));
+
+            lines.forEach(line => {
+                // 提取编号
+                const codeInfo = extractCode(line);
+                if (codeInfo) {
+                    const { prefix, number, fullCode } = codeInfo;
+                    if (!currentCodeMap[prefix] || number > currentCodeMap[prefix].number) {
+                        currentCodeMap[prefix] = { prefix, number, fullCode };
+                    }
+                }
+
+                let module1Line = '', module2Line = '', module3Line = '', module4Line = '';
+                let isBackupRule = false;
+
+                try {
+                    let currentLine = unifySymbols(line);
+
+                    // 移除昵称前缀
+                    const colonIndex = currentLine.indexOf(':');
+                    if (colonIndex > -1 && colonIndex < 20) {
+                        currentLine = currentLine.substring(colonIndex + 1).trim();
+                    }
+
+                    // 移除括号前缀
+                    const bracketEndIndex = currentLine.indexOf('】');
+                    if (bracketEndIndex !== -1) {
+                        currentLine = currentLine.substring(bracketEndIndex + 1).trim();
+                    }
+
+                    // 主规则解析
+                    let product = '', price = '', cost = '', refundRate = '', agent = '', oper = '', shop = '', supplier = '';
+
+                    // 提取商品
+                    const priceKeywordIndex = currentLine.search(/售价/i);
+                    const costKeywordIndex = currentLine.search(/成本/i);
+                    if (priceKeywordIndex !== -1) {
+                        product = currentLine.substring(0, priceKeywordIndex).trim().replace(/\s+/g, ' ');
+                    } else if (costKeywordIndex !== -1) {
+                        product = currentLine.substring(0, costKeywordIndex).trim().replace(/\s+/g, ' ');
+                    }
+                    product = replaceSlashToBackslash(product);
+
+                    // 提取字段
+                    price = extractField(currentLine, '售价', ['成本', '考核', '退货率', '代理商', '运营', '店铺', '供应商']);
+                    cost = extractField(currentLine, '成本', ['考核', '退货率', '代理商', '运营', '店铺', '供应商', 'roi']);
+                    refundRate = extractField(currentLine, '退货率', ['代理商', '运营', '店铺', '供应商', ')']);
+                    agent = extractField(currentLine, '代理商', ['运营', '店铺', '供应商']);
+                    oper = extractField(currentLine, '运营', ['店铺', '供应商']);
+                    shop = extractField(currentLine, '店铺', ['供应商']);
+                    supplier = extractField(currentLine, '供应商', []);
+
+                    // 处理售价中的➕
+                    let finalPrice = replaceSlashToBackslash(price);
+                    finalPrice = splitChinesePlus(finalPrice);
+
+                    // 处理成本（核心优化：最后一个+拆分）
+                    let finalCost = replaceSlashToBackslash(cost);
+                    finalCost = splitCostByLastPlus(finalCost);
+                    // 补充+2逻辑（仅当成本无+且无制表符时）
+                    if (finalCost && !finalCost.includes('+') && !finalCost.includes('\t')) {
+                        finalCost = splitCostByLastPlus(finalCost + '+2.1');
+                    }
+
+                    // 其他处理
+                    const finalShop = formatShopNumber(shop);
+                    const finalAgent = agent === '自' ? '自运营' : agent;
+
+                    // 赋值（模块2格式：店铺\t售价\t成本拆分后内容）
+                    if (finalAgent && oper && product) {
+                        module1Line = `${finalAgent}\t${oper}\t${product}`;
+                    }
+                    if (finalShop && finalPrice && finalCost) {
+                        module2Line = `${finalShop}\t${finalPrice}\t${finalCost}`;
+                    }
+                    if (refundRate) module3Line = refundRate;
+                    if (supplier) module4Line = supplier;
+
+                    // 备用规则
+                    if (!module1Line) {
+                        isBackupRule = true;
+                        const backupResult = parseWithBackupRule(currentLine);
+                        if (backupResult.agent && backupResult.oper && backupResult.product) {
+                            module1Line = `${backupResult.agent}\t${backupResult.oper}\t${backupResult.product}`;
+                        }
+                        if (backupResult.shop && backupResult.price && backupResult.cost) {
+                            module2Line = `${backupResult.shop}\t${backupResult.price}\t${backupResult.cost}`;
+                        }
+                        if (backupResult.refundRate) module3Line = backupResult.refundRate;
+                        if (backupResult.supplier) module4Line = backupResult.supplier;
+                    }
+
+                } catch (e) {
+                    console.error('解析错误:', e, '行:', line);
+                    const backupResult = parseWithBackupRule(line);
+                    module1Line = backupResult.agent && backupResult.oper && backupResult.product ?
+                        `${backupResult.agent}\t${backupResult.oper}\t${backupResult.product}` : '';
+                    module2Line = backupResult.shop && backupResult.price && backupResult.cost ?
+                        `${backupResult.shop}\t${backupResult.price}\t${backupResult.cost}` : '';
+                    module3Line = backupResult.refundRate || '';
+                    module4Line = backupResult.supplier || '';
+                }
+
+                module1.push(module1Line);
+                module2.push(module2Line);
+                module3.push(module3Line);
+                module4.push(module4Line);
+            });
+
+            // 渲染结果
+            document.getElementById('module1').textContent = module1.join('\n');
+            document.getElementById('module2').textContent = module2.join('\n');
+            document.getElementById('module3').textContent = module3.join('\n');
+            document.getElementById('module4').textContent = module4.join('\n');
+
+            // 更新编号
+            if (Object.keys(currentCodeMap).length > 0) updateLastCodes(currentCodeMap);
+
+            // 提示
+            const validCount = module1.filter(line => line).length;
+            showToast(`解析完成！共处理 ${lines.length} 行数据，有效数据 ${validCount} 行`);
+        });
+
+        // 页面加载初始化
+        window.addEventListener('load', initLastCodes);
+    </script>
+</body>
+
+</html>
